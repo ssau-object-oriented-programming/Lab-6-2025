@@ -1,5 +1,4 @@
 package threads;
-
 import functions.Functions;
 
 public class Integrator extends Thread {

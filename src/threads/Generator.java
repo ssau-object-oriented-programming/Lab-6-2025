@@ -15,14 +15,14 @@ public class Generator extends Thread {
     public void run() {
         Random rand = new Random();
         for (int i = 0; i < task.getTaskCount(); i++) {
+            // Генерация случайных параметров
+            double base = 1 + 9 * rand.nextDouble();             // [1,10]
+            double left = 100 * rand.nextDouble();              // [0,100]
+            double right = left + 100 * rand.nextDouble();      // [left, left+100]
+            double step = 0.01 + 0.99 * rand.nextDouble();      // [0.01,1]
+
             try {
                 semaphore.beginWrite();
-
-                // Генерация случайных параметров
-                double base = 1 + 9 * rand.nextDouble();             // [1,10]
-                double left = 100 * rand.nextDouble();              // [0,100]
-                double right = left + 100 * rand.nextDouble();      // [left, left+100]
-                double step = 0.01 + 0.99 * rand.nextDouble();      // [0.01,1]
 
                 task.setFunction(new Log(base));
                 task.setLeftBound(left);

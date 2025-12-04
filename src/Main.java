@@ -98,10 +98,8 @@ public class Main {
         Task task = new Task();
         task.setTaskCount(100);
 
-        // Создаём семафор для защиты доступа к Task
         Semaphore semaphore = new Semaphore();
 
-        // Создаём потоки Generator и Integrator с семафором
         Generator generator = new Generator(task, semaphore);
         Integrator integrator = new Integrator(task, semaphore);
 
@@ -109,17 +107,16 @@ public class Main {
         integrator.start();
 
         try {
-            // Ждём 50 мс и прерываем потоки
-            Thread.sleep(50);
-            generator.interrupt();
-            integrator.interrupt();
-
+            // Ждём завершения потоков (без прерывания)
             generator.join();
             integrator.join();
         } catch (InterruptedException e) {
             e.printStackTrace();
         }
 
-        System.out.println("Все задачи обработаны (или прерваны) с использованием семафора.");
+        System.out.println("Все задачи успешно обработаны с использованием семафора.");
     }
+
 }
+
+

@@ -1,4 +1,4 @@
-gitpackage functions;
+package functions;
 
 import functions.meta.*;
 
