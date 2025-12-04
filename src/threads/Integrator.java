@@ -13,28 +13,39 @@ public class Integrator extends Thread {
     @Override
     public void run() {
         for (int i = 0; i < task.getTaskCount(); i++) {
-            try {
-                semaphore.beginRead();
+            boolean done = false;
 
-                double left = task.getLeftBound();
-                double right = task.getRightBound();
-                double step = task.getDiscretizationStep();
+            while (!done) {
+                try {
+                    semaphore.beginRead();
 
-                // Проверка, что функция задана
-                if (task.getFunction() != null) {
-                    double result = Functions.integrate(task.getFunction(), left, right, step);
-                    System.out.printf("Integrator Task %d - Result: %.6f %.6f %.6f %.6f%n", i + 1, left, right, step, result);
+                    // Проверяем, подготовил ли генератор i-ю задачу
+                    if (task.getCurrentTaskIndex() >= i) {
+                        double left = task.getLeftBound();
+                        double right = task.getRightBound();
+                        double step = task.getDiscretizationStep();
+
+                        double result = Functions.integrate(task.getFunction(), left, right, step);
+
+                        System.out.printf("Integrator Task %d - Result: %.6f %.6f %.6f %.6f%n",
+                                i + 1, left, right, step, result);
+
+                        done = true; // интегрирование выполнено
+                    }
+
+                    semaphore.endRead();
+
+                    if (!done) {
+                        Thread.sleep(1); // ждём генератора
+                    }
+
+                } catch (InterruptedException e) {
+                    System.out.println("Integrator прерван.");
+                    done = true;
+                    break;
                 }
-
-                semaphore.endRead();
-
-                // Опционально пауза
-                Thread.sleep(5);
-
-            } catch (InterruptedException e) {
-                System.out.println("Integrator прерван.");
-                break;
             }
         }
+
     }
 }

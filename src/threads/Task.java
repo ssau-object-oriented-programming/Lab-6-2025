@@ -7,6 +7,15 @@ public class Task {
     private double rightBound;
     private double discretizationStep;
     private int taskCount;
+    private int currentTaskIndex = -1; // последняя сгенерированная задача
+
+    public int getCurrentTaskIndex() {
+        return currentTaskIndex;
+    }
+
+    public void incrementTaskIndex() {
+        currentTaskIndex++;
+    }
 
     public Task() {}
 
