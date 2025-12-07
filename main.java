@@ -170,11 +170,11 @@ public class main {
             }
         }
 		
-		System.out.println("=== Задание 2 ===");
-        nonThread();
+		//System.out.println("=== Задание 2 ===");
+        //nonThread();
 		
-		System.out.println("\n=== Задание 3 ===");
-		simpleThreads();
+		//System.out.println("\n=== Задание 3 ===");
+		//simpleThreads();
 		
 		System.out.println("\n=== Задание 4 ===");
         complicatedThreads();
