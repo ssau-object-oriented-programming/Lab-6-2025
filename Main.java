@@ -111,10 +111,21 @@ public class Main {
     }
 
     public static void main(String[] args) {
-      //  nonThread();
+
+        Function exp = new Exp();
+
+        double theoretical = Math.exp(1) - 1;
+        double step = 0.001;
+
+        double calculated = Functions.integrate(exp, 0, 1, step);
+
+        System.out.println("Теоретическое значение " + theoretical);
+        System.out.println("Вычисленное значение " + calculated + "шаг " + step);
+
+        //  nonThread();
 
        // simpleThreads();
 
-        complicatedThreads();
+       // complicatedThreads();
     }
 }
