@@ -45,14 +45,14 @@ public class Main {
         System.out.println("\n" + "=".repeat(50));
         
         // Тест 2: Последовательная версия
-        //System.out.println("\n Тест 2: Последовательная версия ");
-        //nonThread();
+        System.out.println("\n Тест 2: Последовательная версия ");
+        nonThread();
         
         System.out.println("\n" + "=".repeat(50));
         
         // Тест 3: Простая многопоточная версия
-        //System.out.println("\n Тест 3: Простая многопоточная версия ");
-        //simpleThreads();
+        System.out.println("\n Тест 3: Простая многопоточная версия ");
+        simpleThreads();
         
         System.out.println("\n" + "=".repeat(50));
         
@@ -137,7 +137,7 @@ public class Main {
 
         // Установка приоритетов
         generatorThread.setPriority(Thread.NORM_PRIORITY);
-        integratorThread.setPriority(Thread.NORM_PRIORITY);
+        integratorThread.setPriority(Thread.MAX_PRIORITY);
         
         System.out.println("Приоритеты потоков:");
         System.out.println("  Генератор: " + generatorThread.getPriority());

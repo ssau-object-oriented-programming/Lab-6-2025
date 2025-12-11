@@ -37,7 +37,7 @@ public class SimpleIntegrator implements Runnable {
                 }
                 
                 // Имитация времени на вычисление
-                Thread.sleep(80);
+                Thread.sleep(10);
                 
             } catch (IllegalArgumentException e) {
                 System.out.printf("Integrator error in task %d: %s%n", processedCount, e.getMessage());

@@ -35,7 +35,7 @@ public class SimpleGenerator implements Runnable{
                 }
                 System.out.printf("Generator %d: left=%.4f, right=%.4f, step=%.4f%n", i, left, right, step);
                 // Имитация времени на генерацию
-                Thread.sleep(50);
+                Thread.sleep(10);
             } catch (InterruptedException e) {
                 System.out.println("Generator interrupted");
                 return;
