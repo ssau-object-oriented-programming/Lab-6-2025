@@ -1,82 +1,107 @@
-import functions.*;
+import functions.Functions;
+import functions.basic.Exp;
+import functions.basic.Log;
+import threads.*;
+
+import java.util.Random;
 
 public class Main {
-    public static void main(String[] args) {
+        public static void main(String[] args) {
+                // Задание 1: Проверка метода интегрирования
+                System.out.println("Задание 1: Интеграл экспоненты ");
+                testIntegration();
 
-        // Подготовка данных
-        double[] values = { 1.0, 2.0, 3.0, 4.0, 5.0 }; // y = x + 1 на интервале [0, 4]
+                // Задание 2: Последовательное выполнение
+                System.out.println("\nЗадание 2: nonThread ");
+                nonThread();
 
-        // Создание объектов функций
-        ArrayTabulatedFunction fArray = new ArrayTabulatedFunction(0, 4, values);
-        LinkedListTabulatedFunction fList = new LinkedListTabulatedFunction(0, 4, values);
+                // Задание 3: Простые потоки (synchronized blocks)
+                System.out.println("\nЗадание 3: simpleThreads ");
+                simpleThreads();
 
-        // 1. Проверка метода toString()
-        System.out.println(" 1. Тест toString() ");
-        System.out.println("ArrayTabulatedFunction: " + fArray.toString());
-        System.out.println("LinkedListTabulatedFunction: " + fList.toString());
-
-        // 2. Проверка метода equals()
-        System.out.println("\n 2. Тест equals() ");
-
-        // Создаем копию для сравнения
-        ArrayTabulatedFunction fArraySame = new ArrayTabulatedFunction(0, 4, values);
-        // Создаем функцию с другими значениями
-        double[] valuesDiff = { 1.0, 2.0, 3.0, 4.0, 99.0 };
-        LinkedListTabulatedFunction fListDiff = new LinkedListTabulatedFunction(0, 4, valuesDiff);
-
-        System.out.println("Сравнение одинаковых объектов одного класса (Array vs Array): " +
-                fArray.equals(fArraySame)); // Ожидается true
-
-        System.out.println("Сравнение одинаковых объектов разных классов (Array vs List): " +
-                fArray.equals(fList)); // Ожидается true
-
-        System.out.println("Сравнение разных объектов (Array vs ListDiff): " +
-                fArray.equals(fListDiff)); // Ожидается false
-
-        // 3. Проверка метода hashCode()
-        System.out.println("\n 3. Тест hashCode() ");
-
-        System.out.println("Hash Array: " + fArray.hashCode());
-        System.out.println("Hash List:  " + fList.hashCode());
-        System.out.println("Согласованность (Hash Array == Hash List): " +
-                (fArray.hashCode() == fList.hashCode()));
-
-        // Изменение объекта и проверка изменения хэш-кода
-        System.out.println("Изменение координаты Y у точки с индексом 0 (на 0.001)");
-        fArraySame.setPointY(0, fArraySame.getPointY(0) + 0.001);
-
-        System.out.println("Исходный Hash:  " + fArray.hashCode());
-        System.out.println("Измененный Hash:" + fArraySame.hashCode());
-        System.out.println("Хэш-коды различаются: " + (fArray.hashCode() != fArraySame.hashCode()));
-
-        // 4. Проверка метода clone()
-        System.out.println("\n 4. Тест clone() ");
-
-        // Клонирование массива
-        TabulatedFunction fArrayClone = (TabulatedFunction) fArray.clone();
-        // Клонирование списка
-        TabulatedFunction fListClone = (TabulatedFunction) fList.clone();
-
-        System.out.println("Клон Array создан: " + fArrayClone.toString());
-        System.out.println("Клон List создан:  " + fListClone.toString());
-
-        // Проверка глубокого клонирования (изменяем оригинал, клон не должен меняться)
-        System.out.println("Изменяем оригинальные объекты");
-
-        // Меняем значение в оригиналах
-        fArray.setPointY(2, 100.0);
-        fList.setPointY(2, 100.0);
-
-        System.out.printf("Оригинал Array (index 2): %.1f | Клон Array (index 2): %.1f%n",
-                fArray.getPointY(2), fArrayClone.getPointY(2));
-
-        System.out.printf("Оригинал List  (index 2): %.1f | Клон List  (index 2): %.1f%n",
-                fList.getPointY(2), fListClone.getPointY(2));
-
-        if (fArray.getPointY(2) != fArrayClone.getPointY(2) && fList.getPointY(2) != fListClone.getPointY(2)) {
-            System.out.println(">> Клонирование является глубоким (изменение оригинала не затронуло клон).");
-        } else {
-            System.out.println(">> Ошибка: клонирование не глубокое!");
+                // Задание 4: Сложные потоки (Semaphore + interrupt)
+                System.out.println("\nЗадание 4: complicatedThreads ");
+                complicatedThreads();
         }
-    }
+
+        private static void testIntegration() {
+                Exp exp = new Exp();
+                double left = 0;
+                double right = 1;
+                double theoreticalValue = Math.E - 1;
+                double step = 0.1;
+
+                // Подбор шага
+                while (true) {
+                        double calculated = Functions.integrate(exp, left, right, step);
+                        if (Math.abs(calculated - theoreticalValue) < 1e-7) {
+                                System.out.printf("Точность 1e-7 достигнута при шаге: %.8f%n", step);
+                                System.out.printf("Calculated: %.9f, Theoretical: %.9f%n", calculated,
+                                                theoreticalValue);
+                                break;
+                        }
+                        step /= 2; // Уменьшаем шаг
+                }
+        }
+
+        public static void nonThread() {
+                Task task = new Task(10);
+                Random random = new Random();
+
+                for (int i = 0; i < task.tasksCount; i++) {
+                        double base = 1.1 + random.nextDouble() * 8.9;
+                        task.function = new Log(base);
+                        task.leftX = random.nextDouble() * 100;
+                        task.rightX = 100 + random.nextDouble() * 100;
+                        task.step = 0.001 + random.nextDouble() * 0.999;
+
+                        System.out.printf("Source %.4f %.4f %.4f%n", task.leftX, task.rightX, task.step);
+
+                        double res = Functions.integrate(task.function, task.leftX, task.rightX, task.step);
+                        System.out.printf("Result %.4f %.4f %.4f %.6f%n", task.leftX, task.rightX, task.step, res);
+                }
+        }
+
+        public static void simpleThreads() {
+                Task task = new Task(10);
+                Thread generator = new Thread(new SimpleGenerator(task));
+                Thread integrator = new Thread(new SimpleIntegrator(task));
+
+                // Изменение приоритетов (опционально по заданию)
+                generator.setPriority(Thread.NORM_PRIORITY);
+                integrator.setPriority(Thread.MAX_PRIORITY);
+
+                generator.start();
+                integrator.start();
+
+                try {
+                        generator.join();
+                        integrator.join();
+                } catch (InterruptedException e) {
+                        e.printStackTrace();
+                }
+        }
+
+        public static void complicatedThreads() {
+                Task task = new Task(10); // Количество заданий
+                Semaphore semaphore = new Semaphore();
+
+                Generator generator = new Generator(task, semaphore);
+                Integrator integrator = new Integrator(task, semaphore);
+
+                generator.start();
+                integrator.start();
+
+                // Прерывание через 50 мс
+                try {
+                        Thread.sleep(50);
+                } catch (InterruptedException e) {
+                        e.printStackTrace();
+                }
+
+                System.out.println("> Main thread interrupting child threads...");
+                generator.interrupt();
+                integrator.interrupt();
+        }
+
 }
