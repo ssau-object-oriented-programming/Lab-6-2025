@@ -123,7 +123,6 @@ public class Main {
     
     // ЗАДАНИЕ 4
     public static void complicatedThreads() {
-        System.out.println("\n=== ЗАДАНИЕ 4: ===");
         
         Task task = new Task(100);
         Semaphore semaphore = new Semaphore();

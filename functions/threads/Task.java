@@ -8,8 +8,8 @@ public class Task {
     private double rightX;
     private double step;
     private int tasksCount;
-    private int currentTask = 0;
-    private boolean ready = false;
+    private int currentTaskId = 0;          // ID последнего сгенерированного задания
+    private int lastProcessedId = 0;        // ID последнего обработанного задания
     
     public Task(int tasksCount) {
         if (tasksCount < 1) {
@@ -18,6 +18,7 @@ public class Task {
         this.tasksCount = tasksCount;
     }
     
+    // Геттеры и сеттеры
     public synchronized Function getFunction() {
         return function;
     }
@@ -38,12 +39,16 @@ public class Task {
         return tasksCount;
     }
     
-    public synchronized int getCurrentTask() {
-        return currentTask;
+    public synchronized int getCurrentTaskId() {
+        return currentTaskId;
     }
     
-    public synchronized boolean isReady() {
-        return ready;
+    public synchronized int getLastProcessedId() {
+        return lastProcessedId;
+    }
+    
+    public synchronized boolean hasNewTask() {
+        return currentTaskId > lastProcessedId && currentTaskId <= tasksCount;
     }
     
     public synchronized void setFunction(Function function) {
@@ -62,11 +67,15 @@ public class Task {
         this.step = step;
     }
     
-    public synchronized void setCurrentTask(int currentTask) {
-        this.currentTask = currentTask;
+    public synchronized void setCurrentTaskId(int currentTaskId) {
+        this.currentTaskId = currentTaskId;
     }
     
-    public synchronized void setReady(boolean ready) {
-        this.ready = ready;
+    public synchronized void setLastProcessedId(int lastProcessedId) {
+        this.lastProcessedId = lastProcessedId;
+    }
+    
+    public synchronized void markAsProcessed() {
+        lastProcessedId = currentTaskId;
     }
 }

@@ -19,17 +19,25 @@ public class Generator extends Thread {
         System.out.println(getName() + ": начал работу (всего заданий: " + task.getTasksCount() + ")");
         
         try {
-            for (int i = 0; i < task.getTasksCount() && running; i++) {
+            // Генерируем все задания по порядку
+            for (int taskId = 1; taskId <= task.getTasksCount() && running; taskId++) {
+                
                 // Проверяем прерывание
                 if (isInterrupted()) {
                     throw new InterruptedException();
+                }
+                
+                // Ожидаем, пока интегратор обработает предыдущее задание
+                // (чтобы не генерировать слишком далеко вперед)
+                while (task.getLastProcessedId() < taskId - 1 && running) {
+                    Thread.sleep(5);
                 }
                 
                 // Захватываем семафор для записи
                 semaphore.startWrite();
                 
                 try {
-                    // Генерация задания
+                    // Генерируем новое задание
                     double base = 1 + Math.random() * 9;
                     Function log = new Log(base);
                     
@@ -42,18 +50,19 @@ public class Generator extends Thread {
                     task.setLeftX(leftX);
                     task.setRightX(rightX);
                     task.setStep(step);
-                    task.setCurrentTask(i + 1);
+                    task.setCurrentTaskId(taskId); // Устанавливаем ID задания
                     
-                    // Вывод
-                    System.out.printf("Source %.6f %.6f %.6f%n", leftX, rightX, step);
+                    // Выводим информацию
+                    System.out.printf("Source %.6f %.6f %.6f (task %d)%n", 
+                        leftX, rightX, step, taskId);
                         
                 } finally {
                     // Всегда освобождаем семафор
                     semaphore.endWrite();
                 }
                 
-                // Небольшая пауза
-                Thread.sleep(1);
+                // Небольшая пауза между генерациями
+                Thread.sleep(10);
             }
         } catch (InterruptedException e) {
             System.out.println(getName() + ": прерван");
@@ -63,7 +72,8 @@ public class Generator extends Thread {
             e.printStackTrace();
         }
         
-        System.out.println(getName() + ": завершил работу");
+        System.out.println(getName() + ": завершил работу. Сгенерировано: " + 
+                          (task.getCurrentTaskId()) + " заданий");
     }
     
     public void stopGenerator() {

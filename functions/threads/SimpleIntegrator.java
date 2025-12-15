@@ -12,28 +12,24 @@ public class SimpleIntegrator implements Runnable {
     @Override
     public void run() {
         System.out.println(Thread.currentThread().getName() + ": начал работу");
-        int completedTasks = 0;
         
         try {
-            while (completedTasks < task.getTasksCount()) {
+            // Обрабатываем задания по порядку
+            while (task.getLastProcessedId() < task.getTasksCount()) {
                 synchronized (task) {
-                    // Ждем, пока генератор подготовит новое задание
-                    // Сравниваем с номером текущего задания в Task
-                    while (task.getCurrentTask() <= completedTasks) {
-                        task.wait();
+                    // Ждем, пока появится новое задание
+                    while (!task.hasNewTask()) {
+                        if (task.getLastProcessedId() >= task.getTasksCount()) {
+                            return; // Все задания обработаны
+                        }
+                        task.wait(10);
                     }
                     
-                    // Если все задания обработаны, выходим
-                    if (completedTasks >= task.getTasksCount()) {
-                        break;
-                    }
-                    
-                    // Получаем параметры задания
+                    int taskId = task.getCurrentTaskId();
                     double leftX = task.getLeftX();
                     double rightX = task.getRightX();
                     double step = task.getStep();
                     
-                    // Вычисляем интеграл
                     try {
                         double result = Functions.integrate(
                             task.getFunction(), 
@@ -42,27 +38,29 @@ public class SimpleIntegrator implements Runnable {
                             step
                         );
                         
-                        System.out.printf("Result %.6f %.6f %.6f %.8f%n",
-                            leftX, rightX, step, result);
+                        System.out.printf("Result %.6f %.6f %.6f %.8f (task %d)%n",
+                            leftX, rightX, step, result, taskId);
                             
                     } catch (IllegalArgumentException e) {
-                        System.out.printf("Result %.6f %.6f %.6f ОШИБКА: %s%n",
-                            leftX, rightX, step, e.getMessage());
+                        System.out.printf("Result %.6f %.6f %.6f ОШИБКА: %s (task %d)%n",
+                            leftX, rightX, step, e.getMessage(), taskId);
                     }
                     
-                    completedTasks++;
+                    // Помечаем задание как обработанное
+                    task.markAsProcessed();
                     
                     // Уведомляем генератор
                     task.notifyAll();
                 }
                 
-                Thread.sleep(1); // Уменьшим паузу
+                Thread.sleep(1);
             }
         } catch (InterruptedException e) {
             System.out.println(Thread.currentThread().getName() + ": прерван");
             Thread.currentThread().interrupt();
         }
         
-        System.out.println(Thread.currentThread().getName() + ": завершил. Выполнено: " + completedTasks);
+        System.out.println(Thread.currentThread().getName() + ": завершил. Обработано: " + 
+                          task.getLastProcessedId() + " заданий");
     }
 }

@@ -16,10 +16,11 @@ public class Integrator extends Thread {
     @Override
     public void run() {
         System.out.println(getName() + ": начал работу");
-        int completedTasks = 0;
         
         try {
-            while (completedTasks < task.getTasksCount() && running) {
+            // Обрабатываем пока есть задания и пока не прерваны
+            while (task.getLastProcessedId() < task.getTasksCount() && running) {
+                
                 // Проверяем прерывание
                 if (isInterrupted()) {
                     throw new InterruptedException();
@@ -29,9 +30,12 @@ public class Integrator extends Thread {
                 semaphore.startRead();
                 
                 try {
-                    // Проверяем, есть ли новое задание
-                    if (task.getCurrentTask() > completedTasks) {
-                        // Получаем параметры
+                    // Проверяем, есть ли НОВОЕ задание
+                    // которое еще не обработано (currentTaskId > lastProcessedId)
+                    if (task.hasNewTask()) {
+                        int taskId = task.getCurrentTaskId();
+                        
+                        // Получаем параметры задания
                         double leftX = task.getLeftX();
                         double rightX = task.getRightX();
                         double step = task.getStep();
@@ -45,23 +49,24 @@ public class Integrator extends Thread {
                                 step
                             );
                             
-                            System.out.printf("Result %.6f %.6f %.6f %.8f%n",
-                                leftX, rightX, step, result);
+                            System.out.printf("Result %.6f %.6f %.6f %.8f (task %d)%n",
+                                leftX, rightX, step, result, taskId);
                                 
                         } catch (IllegalArgumentException e) {
-                            System.out.printf("Result %.6f %.6f %.6f ОШИБКА: %s%n",
-                                leftX, rightX, step, e.getMessage());
+                            System.out.printf("Result %.6f %.6f %.6f ОШИБКА: %s (task %d)%n",
+                                leftX, rightX, step, e.getMessage(), taskId);
                         }
                         
-                        completedTasks++;
+                        // ПОМЕЧАЕМ КАК ОБРАБОТАННОЕ
+                        task.markAsProcessed();
                     }
                 } finally {
                     // Всегда освобождаем семафор
                     semaphore.endRead();
                 }
                 
-                // Небольшая пауза
-                Thread.sleep(1);
+                // Небольшая пауза, чтобы не грузить процессор
+                Thread.sleep(10);
             }
         } catch (InterruptedException e) {
             System.out.println(getName() + ": прерван");
@@ -71,7 +76,8 @@ public class Integrator extends Thread {
             e.printStackTrace();
         }
         
-        System.out.println(getName() + ": завершил работу. Выполнено: " + completedTasks + " заданий");
+        System.out.println(getName() + ": завершил работу. Обработано заданий: " + 
+                          task.getLastProcessedId() + " из " + task.getTasksCount());
     }
     
     public void stopIntegrator() {

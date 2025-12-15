@@ -15,14 +15,15 @@ public class SimpleGenerator implements Runnable {
         System.out.println(Thread.currentThread().getName() + ": начал работу");
         
         try {
-            for (int i = 0; i < task.getTasksCount(); i++) {
+            for (int taskId = 1; taskId <= task.getTasksCount(); taskId++) {
                 synchronized (task) {
                     // Ждем, пока интегратор обработает предыдущее задание
-                    while (task.getCurrentTask() > i) {
-                        task.wait();
+                    // (оставляем только 1 необработанное задание впереди)
+                    while (task.getCurrentTaskId() > task.getLastProcessedId() + 1) {
+                        task.wait(10);
                     }
                     
-                    // Генерация нового задания
+                    // Генерируем новое задание
                     double base = 1 + Math.random() * 9;
                     Function log = new Log(base);
                     
@@ -30,15 +31,15 @@ public class SimpleGenerator implements Runnable {
                     double rightX = 100 + Math.random() * 100;
                     double step = Math.random();
                     
-                    // Устанавливаем параметры задания
+                    // Устанавливаем параметры
                     task.setFunction(log);
                     task.setLeftX(leftX);
                     task.setRightX(rightX);
                     task.setStep(step);
-                    task.setCurrentTask(i + 1);
+                    task.setCurrentTaskId(taskId);
                     
-                    // Выводим сообщение
-                    System.out.printf("Source %.6f %.6f %.6f%n", leftX, rightX, step);
+                    System.out.printf("Source %.6f %.6f %.6f (task %d)%n", 
+                        leftX, rightX, step, taskId);
                     
                     // Уведомляем интегратор
                     task.notifyAll();
