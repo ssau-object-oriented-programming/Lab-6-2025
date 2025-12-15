@@ -19,7 +19,7 @@ import threads.*;
 public class Main {
     public static void main(String[] args) {
         // Экспонента
-        Function exp = new Function() {
+        /*Function exp = new Function() {
             public double getLeftDomainBorder() { return -1000; }
             public double getRightDomainBorder() { return 1000; }
             public double getFunctionValue(double x) { return Math.exp(x); }
@@ -96,16 +96,65 @@ public class Main {
             complicatedThreads();
         } catch (InterruptedException e) {
             e.printStackTrace();
+        }*/
+       System.out.println("=== ЗАДАНИЕ 1: Проверка метода интегрирования ===");
+        testIntegration();
+        
+        System.out.println("\n=== ЗАДАНИЕ 2: Последовательная версия ===");
+        nonThread();
+        
+        System.out.println("\n=== ЗАДАНИЕ 3: Простая многопоточная версия ===");
+        simpleThreads();
+        
+        System.out.println("\n=== Тест с приоритетами (генератор важнее) ===");
+        testPrioritiesGeneratorFirst();
+        
+        System.out.println("\n=== Тест с приоритетами (интегратор важнее) ===");
+        testPrioritiesIntegratorFirst();
+        
+        System.out.println("\n=== ЗАДАНИЕ 4: Семафорная версия ===");
+        try {
+            complicatedThreads();
+        } catch (InterruptedException e) {
+            e.printStackTrace();
         }
     }
        
-    
+    // ЗАДАНИЕ 1
+    public static void testIntegration() {
+        Function exp = new Function() {
+                public double getLeftDomainBorder() { return -1000; }
+                public double getRightDomainBorder() { return 1000; }
+                public double getFunctionValue(double x) { return Math.exp(x); }
+            };
+            
+            double exact = Math.E - 1;
+            System.out.println("Точное: " + exact);
+            System.out.println();
+            
+            double h = 0.1;
+            
+            while (h > 0.0000001) {
+                double calc = Functions.integral(exp, 0, 1, h);
+                double diff = Math.abs(calc - exact);
+                
+                System.out.println("h=" + h + " -> " + calc + " (разница=" + diff + ")");
+                
+                if (diff < 0.0000001) {
+                    System.out.println("\nОтвет: нужен шаг h <= " + h);
+                    break;
+                }
+                
+                h = h / 2;
+            }
+        }
 
+    //Заданеи 2 
     public static void nonThread() {
-        System.out.println("Последовательное выполнение 100 заданий");
+        System.out.println("Последовательное выполнение 10 заданий");
         
         Task task = new Task();
-        task.setTaskCount(100);
+        task.setTaskCount(10);
 
         Random rand = new Random();
         
@@ -118,6 +167,13 @@ public class Main {
             
             // Создаем функцию
             Function logFunc = new Log(base);
+
+             // Заполняем задание
+            task.setFunction(logFunc);
+            task.setLeft(left);
+            task.setRight(right);
+            task.setStep(step);
+            
             
             // Выводим параметры
             System.out.printf("Source <левая граница> <правая граница> <шаг дискретизации> %.2f %.2f %.4f\n", left, right, step);
@@ -137,11 +193,13 @@ public class Main {
         
     }
 
+
+    // Задание 3
      public static void simpleThreads() {
-       System.out.println("Отдельный Task для каждого задания");
+       System.out.println("Многопоточная версия (10 заданий)");
     
         int taskCount = 10;
-        
+
         for (int i = 0; i < taskCount; i++) {
             final int threadNumber = i;  // Create a final copy
             // Каждое задание в своем Task
@@ -201,6 +259,53 @@ public class Main {
         }
     }
 
+    // Тест с приоритетами (генератор важнее)
+    public static void testPrioritiesGeneratorFirst() {
+        System.out.println("=== Тест 1: Генератор с высоким приоритетом ===");
+        Task task1 = new Task();
+        task1.setTaskCount(10);
+        
+        Thread t1 = new Thread(new SimpleGenerator(task1));
+        Thread t2 = new Thread(new SimpleIntegrator(task1));
+        
+        t1.setPriority(Thread.MAX_PRIORITY); // 10
+        t2.setPriority(Thread.MIN_PRIORITY); // 1
+        
+        t1.start();
+        t2.start();
+        
+        try {
+            t1.join();
+            t2.join();
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    // Тест с приоритетами (интегратор важнее)
+    public static void testPrioritiesIntegratorFirst() {
+        System.out.println("\n=== Тест 2: Интегратор с высоким приоритетом ===");
+        Task task2 = new Task();
+        task2.setTaskCount(10);
+        
+        Thread t3 = new Thread(new SimpleGenerator(task2));
+        Thread t4 = new Thread(new SimpleIntegrator(task2));
+        
+        t3.setPriority(Thread.MIN_PRIORITY); // 1
+        t4.setPriority(Thread.MAX_PRIORITY); // 10
+        
+        t3.start();
+        t4.start();
+        
+        try {
+            t3.join();
+            t4.join();
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+    }
+
+    //Задание 4 
     public static void complicatedThreads() throws InterruptedException {
         System.out.println("\n=== complicatedThreads() ===");
     
@@ -225,9 +330,9 @@ public class Main {
     integrator.start();
     
     // Ждем 50 миллисекунд
-    Thread.sleep(50);
+    Thread.sleep(200);
     
-    System.out.println("\n[MAIN] Прошло 50 мс, прерываю потоки...");
+    System.out.println("\n[MAIN] Прошло 200 мс, прерываю потоки...");
     long elapsedTime = System.currentTimeMillis() - startTime;
     System.out.println("Фактическое время работы: " + elapsedTime + " мс");
     

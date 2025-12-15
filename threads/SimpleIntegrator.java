@@ -45,7 +45,6 @@ public class SimpleIntegrator implements Runnable{
                              left + " " + right + " " + step + " " + result);
             processed++;
             task.setDataReady(false); //помечает как обработанные
-            Thread.sleep(150);
             
             }catch (Exception e) {
                     System.out.println("Integrator ошибка: " + e.getMessage());

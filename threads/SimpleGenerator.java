@@ -41,8 +41,7 @@ public class SimpleGenerator implements Runnable {
                 System.out.println("Generator [" + i + "]: " + 
                                 left + " " + right + " " + step);
 
-                    Thread.sleep(50);}
-                    catch (InterruptedException e) {
+               }  catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     return;
                 }
