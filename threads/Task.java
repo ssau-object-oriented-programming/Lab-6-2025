@@ -8,7 +8,7 @@ public class Task {
     private double right;
     private double step;
     private int taskCount;
-
+    private volatile boolean generationCompleted = false;
     public Task() {
         this.function = null;
         this.left = 0;
@@ -56,7 +56,12 @@ public class Task {
     public synchronized int getTaskCount() {
         return taskCount;
     }
-
+    public synchronized void setGenerationCompleted(boolean completed) {
+        this.generationCompleted = completed;
+    }
+    public synchronized boolean isGenerationCompleted() {
+        return generationCompleted;
+    }
     public synchronized void setAll(Function function, double left, double right, double step) {
         this.function = function;
         this.left = left;

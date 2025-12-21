@@ -2,7 +2,6 @@ package threads;
 
 public class Semaphore {
     private boolean canWrite = true;
-
     public synchronized void beginWrite() throws InterruptedException {
         while (!canWrite) {
             wait();
@@ -11,7 +10,6 @@ public class Semaphore {
     }
 
     public synchronized void endWrite() {
-        canWrite = true;
         notifyAll();
     }
 

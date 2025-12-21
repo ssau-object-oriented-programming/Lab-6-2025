@@ -106,19 +106,17 @@ public class Main {
         integrator.start();
 
         try {
-            Thread.sleep(50);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
-
-        generator.interrupt();
-        integrator.interrupt();
-
-        try {
             generator.join();
+            System.out.println("Main: Генератор завершил работу");
+
             integrator.join();
+            System.out.println("Main: Интегратор завершил работу");
+
+            System.out.println("\nMain: Все потоки завершили работу корректно");
         } catch (InterruptedException e) {
             e.printStackTrace();
+            generator.interrupt();
+            integrator.interrupt();
         }
     }
 }

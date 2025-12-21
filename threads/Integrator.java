@@ -16,26 +16,45 @@ public class Integrator extends Thread {
 
         while (completed < taskCount && !isInterrupted()) {
             try {
-                semaphore.beginRead();
-                if (task.getFunction() != null) { //простая проверка во избежание NPE
+                if (task.isGenerationCompleted() && completed == taskCount - 1) {
                     double left = task.getLeft();
                     double right = task.getRight();
                     double step = task.getStep();
-                    try {
-                        double result = Functions.integrate(task.getFunction(),
-                                left, right, step);
-                        System.out.printf("Integrator (semaphore): Result %.4f %.4f %.4f %.10f%n",
-                                left, right, step, result);
-                    } catch (IllegalArgumentException e) {
-                        System.out.println("Integrator (semaphore): Ошибка при интегрировании: " + e.getMessage());
+                    if (task.getFunction() != null) {
+                        try {
+                            double result = Functions.integrate(task.getFunction(),
+                                    left, right, step);
+                            System.out.printf("Integrator (semaphore): Result %.4f %.4f %.4f %.10f [%d/%d]%n",
+                                    left, right, step, result, completed + 1, taskCount);
+                        } catch (IllegalArgumentException e) {
+                            System.out.println("Integrator (semaphore): Ошибка при интегрировании: " + e.getMessage());
+                        }
                     }
+                    completed++;
+                } else {
+                    semaphore.beginRead();
+                    if (task.getFunction() != null) {
+                        double left = task.getLeft();
+                        double right = task.getRight();
+                        double step = task.getStep();
+                        try {
+                            double result = Functions.integrate(task.getFunction(),
+                                    left, right, step);
+                            System.out.printf("Integrator (semaphore): Result %.4f %.4f %.4f %.10f [%d/%d]%n",
+                                    left, right, step, result, completed + 1, taskCount);
+                        } catch (IllegalArgumentException e) {
+                            System.out.println("Integrator (semaphore): Ошибка при интегрировании: " + e.getMessage());
+                        }
+                        completed++;
+                    }
+                    semaphore.endRead();
                 }
-                semaphore.endRead();
-                completed++;
+                Thread.sleep(1);
             } catch (InterruptedException e) {
                 interrupt();
                 break;
             }
         }
+        System.out.println("Integrator: Завершил работу. Обработано " + completed + " из " + taskCount + " заданий");
     }
 }

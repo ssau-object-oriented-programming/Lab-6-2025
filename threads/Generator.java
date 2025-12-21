@@ -12,7 +12,6 @@ public class Generator extends Thread {
     @Override
     public void run() {
         int taskCount = task.getTaskCount();
-
         for (int i = 0; i < taskCount && !isInterrupted(); i++) {
             try {
                 semaphore.beginWrite();
@@ -25,6 +24,11 @@ public class Generator extends Thread {
                 System.out.printf("Generator (semaphore): Source %.4f %.4f %.4f%n",
                         left, right, step);
                 semaphore.endWrite();
+                if (i == taskCount - 1) {
+                    task.setGenerationCompleted(true);
+                    System.out.println("Generator: Все задачи сгенерированы (" + taskCount + ")");
+                }
+                Thread.sleep(1);
             } catch (InterruptedException e) {
                 interrupt();
                 break;
