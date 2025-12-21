@@ -24,12 +24,13 @@ public class Integrator extends Thread {
     public void run() {
         try {
             int taskCount = task.getTaskCount();
-            System.out.printf("Интегратор: готов обработать до %d задач\n", taskCount);
+            // Адаптированная строка с именем потока
+            System.out.println("Интегратор [" + Thread.currentThread().getName() + "]: готов обработать до " + taskCount + " задач");
 
             while (running) {
                 // Быстрая проверка завершения
                 if (tasksProcessed >= taskCount && task.isGenerationComplete()) {
-                    System.out.println("Интегратор: все задачи обработаны, завершаюсь");
+                    System.out.println("Интегратор [" + Thread.currentThread().getName() + "]: все задачи обработаны, завершаюсь");
                     break;
                 }
 
@@ -42,14 +43,19 @@ public class Integrator extends Thread {
                     // 1. Ждем доступности задачи
                     semaphore.beginIntegrate();
 
-                    // 2. Быстрое интегрирование
+                    // 2. Получаем данные для вывода
+                    double leftBound = task.getLeftBound();
+                    double rightBound = task.getRightBound();
+                    double step = task.getStep();
+
+                    // 3. Быстрое интегрирование
                     long startTime = System.nanoTime();
 
                     double result = Functions.integrate(
                             task.getFunction(),
-                            task.getLeftBound(),
-                            task.getRightBound(),
-                            task.getStep()
+                            leftBound,
+                            rightBound,
+                            step
                     );
 
                     long endTime = System.nanoTime();
@@ -58,16 +64,21 @@ public class Integrator extends Thread {
 
                     tasksProcessed++;
 
-                    // 3. Отладочный вывод
-                    if (tasksProcessed <= 5 || tasksProcessed >= taskCount - 5 || tasksProcessed % 20 == 0) {
-                        System.out.printf("Интегратор: %d/%d за %d мс, рез=%.6f\n",
-                                tasksProcessed, taskCount, taskTime, result);
+                    // 4. Вывод для первых 5, последних 5 и каждых 20 итераций
+                    if (tasksProcessed <= 5 ||
+                            tasksProcessed >= taskCount - 5 ||
+                            tasksProcessed % 20 == 0) {
+
+                        // Вывод данных интегрирования
+                        System.out.printf("Интегратор [" + Thread.currentThread().getName() + "]: Result %.6f %.6f %.6f %.15f [%d/%d] за %d мс\n",
+                                leftBound, rightBound, step, result,
+                                tasksProcessed, taskCount, taskTime);
                     }
 
-                    // 4. Освобождаем семафор
+                    // 5. Освобождаем семафор
                     semaphore.endIntegrate();
 
-                    // 5. Yield после каждых 5 задач
+                    // 6. Yield после каждых 5 задач
                     if (tasksProcessed % 5 == 0) {
                         Thread.yield();
                     }
@@ -76,18 +87,18 @@ public class Integrator extends Thread {
                     // Ошибка в данных - пропускаем задачу
                     tasksProcessed++;
                     semaphore.endIntegrate();
-                    System.out.printf("Интегратор: ошибка в задаче %d - %s\n",
+                    System.out.printf("Интегратор [" + Thread.currentThread().getName() + "]: ошибка в задаче %d - %s\n",
                             tasksProcessed, e.getMessage());
                 }
             }
 
-            System.out.printf("\n✓ Интегратор ЗАВЕРШЕН. Обработано: %d/%d задач\n" +
+            System.out.printf("\n✓ Интегратор [" + Thread.currentThread().getName() + "] ЗАВЕРШЕН. Обработано: %d/%d задач\n" +
                             "Среднее время на задачу: %.1f мс\n",
                     tasksProcessed, taskCount,
                     tasksProcessed > 0 ? (double)totalProcessingTime / tasksProcessed : 0);
 
         } catch (InterruptedException e) {
-            System.out.printf("Интегратор ПРЕРВАН после %d/%d задач\n",
+            System.out.printf("Интегратор [" + Thread.currentThread().getName() + "] ПРЕРВАН после %d/%d задач\n",
                     tasksProcessed, task.getTaskCount());
         }
     }
