@@ -1,59 +1,97 @@
-import functions.Function;
-import functions.Functions;
+﻿import functions.Function;
 import functions.basic.Exp;
 import functions.basic.Log;
+import functions.Functions;
 import threads.*;
 
 public class Main {
     public static void main(String[] args) {
-        System.out.println("=== ЛАБОРАТОРНАЯ РАБОТА №6 ===");
+        System.out.println("=== Лабораторная работа №6 ===");
+        System.out.println();
         
-        System.out.println("\n--- ЗАДАНИЕ 1: Метод интегрирования ---");
-        testIntegration();
+        System.out.println("Задание 1: Интегрирование экспоненты");
+        task1();
+        System.out.println();
         
-        System.out.println("\n--- ЗАДАНИЕ 2: Последовательная версия ---");
-        nonThread();
+        System.out.println("Задание 2: Последовательная версия");
+        task2();
+        System.out.println();
         
-        System.out.println("\n--- ЗАДАНИЕ 3: Простые потоки ---");
-        simpleThreads();
+        System.out.println("Задание 3: Простая многопоточная версия");
+        task3();
+        System.out.println();
         
-        System.out.println("\n--- ЗАДАНИЕ 4: Потоки с семафором ---");
-        complicatedThreads();
+        System.out.println("Задание 4: Улучшенная многопоточная версия с семафорами");
+        task4();
+        System.out.println();
+        
+        System.out.println("=== Все задания выполнены ===");
     }
     
-    private static void testIntegration() {
+    private static void task1() {
         try {
             Function exp = new Exp();
+            double a = 0.0;
+            double b = 1.0;
             double theoretical = Math.E - 1;
             
-            System.out.println("Интеграл exp(x) от 0 до 1:");
-            System.out.printf("Теоретическое значение: %.10f\n", theoretical);
+            System.out.printf("Теоретическое значение интеграла e^x на [%.1f, %.1f]: %.10f\n", 
+                a, b, theoretical);
             
-            double step = 1.0;
-            double error = 1.0;
+            double[] steps = {0.1, 0.01, 0.001, 0.0001, 0.00001};
             
-            System.out.println("Поиск шага для точности 1e-7:");
-            while (error > 1e-7) {
-                double result = Functions.integrate(exp, 0, 1, step);
-                error = Math.abs(result - theoretical);
-                System.out.printf("Шаг=%.10f, результат=%.10f, ошибка=%.10f\n",
-                    step, result, error);
-                
-                if (error <= 1e-7) {
-                    System.out.printf("Шаг %.10f обеспечивает точность 1e-7\n", step);
-                    break;
+            for (double step : steps) {
+                try {
+                    double result = Functions.integrate(exp, a, b, step);
+                    double error = Math.abs(result - theoretical);
+                    System.out.printf("Шаг=%.5f, результат=%.10f, ошибка=%.10f\n", 
+                        step, result, error);
+                    
+                    if (error < 1e-7) {
+                        System.out.printf("Достигнута точность 1e-7 при шаге %.5f\n", step);
+                    }
+                } catch (Exception e) {
+                    System.out.printf("Ошибка при шаге %.5f: %s\n", step, e.getMessage());
                 }
-                step /= 2.0;
             }
+            
+            System.out.println("\nОпределение минимального шага для точности 1e-7:");
+            double step = 1.0;
+            for (int i = 0; i < 10; i++) {
+                step /= 10.0;
+                try {
+                    double result = Functions.integrate(exp, a, b, step);
+                    double error = Math.abs(result - theoretical);
+                    if (error < 1e-7) {
+                        System.out.printf("Минимальный шаг для точности 1e-7: %.10f\n", step);
+                        break;
+                    }
+                } catch (Exception e) {
+                    System.out.printf("Шаг %.10f слишком мал для вычислений\n", step);
+                }
+            }
+            
         } catch (Exception e) {
-            System.out.println("Ошибка: " + e.getMessage());
+            System.out.println("Ошибка в задании 1: " + e.getMessage());
+            e.printStackTrace();
         }
     }
     
-    private static void nonThread() {
-        Task task = new Task(100);
+    private static void task2() {
+        try {
+            int tasksCount = 100;
+            System.out.printf("Выполнение %d заданий последовательно:\n", tasksCount);
+            nonThread(tasksCount);
+        } catch (Exception e) {
+            System.out.println("Ошибка в задании 2: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    private static void nonThread(int tasksCount) {
+        Task task = new Task(tasksCount);
         
-        for (int i = 0; i < task.getTasksCount(); i++) {
+        for (int i = 0; i < tasksCount; i++) {
             double base = 1.0 + Math.random() * 9.0;
             Function logFunc = new Log(base);
             
@@ -78,65 +116,90 @@ public class Main {
             
             task.next();
         }
-        System.out.println("Обработано 100 заданий");
+        
+        System.out.printf("Обработано %d заданий\n", tasksCount);
     }
     
-    private static void simpleThreads() {
-        Task task = new Task(100);
+    private static void task3() {
+        try {
+            int tasksCount = 100;
+            System.out.printf("Выполнение %d заданий в двух потоках:\n", tasksCount);
+            simpleThreads(tasksCount);
+        } catch (Exception e) {
+            System.out.println("Ошибка в задании 3: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    private static void simpleThreads(int tasksCount) {
+        Task task = new Task(tasksCount);
         
-        Thread generator = new Thread(new SimpleGenerator(task));
-        Thread integrator = new Thread(new SimpleIntegrator(task));
+        Thread generatorThread = new Thread(new SimpleGenerator(task));
+        Thread integratorThread = new Thread(new SimpleIntegrator(task));
         
-        generator.setPriority(Thread.MAX_PRIORITY);
-        integrator.setPriority(Thread.MIN_PRIORITY);
+        generatorThread.setPriority(Thread.NORM_PRIORITY);
+        integratorThread.setPriority(Thread.NORM_PRIORITY);
         
-        System.out.println("Приоритет генератора: MAX");
-        System.out.println("Приоритет интегратора: MIN");
+        generatorThread.start();
+        integratorThread.start();
+        
+        try {
+            generatorThread.join();
+            integratorThread.join();
+        } catch (InterruptedException e) {
+            System.out.println("Основной поток прерван: " + e.getMessage());
+        }
+        
+        System.out.println("Оба потока завершили работу");
+    }
+    
+    private static void task4() {
+        try {
+            int tasksCount = 100;
+            System.out.printf("Выполнение %d заданий с семафорами:\n", tasksCount);
+            complicatedThreads(tasksCount);
+        } catch (Exception e) {
+            System.out.println("Ошибка в задании 4: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    private static void complicatedThreads(int tasksCount) {
+        Task task = new Task(tasksCount);
+        
+        java.util.concurrent.Semaphore writeSem = new java.util.concurrent.Semaphore(1);
+        java.util.concurrent.Semaphore readSem = new java.util.concurrent.Semaphore(0);
+        
+        Generator generator = new Generator(task, writeSem, readSem);
+        Integrator integrator = new Integrator(task, writeSem, readSem);
+        
+        generator.setPriority(Thread.NORM_PRIORITY);
+        integrator.setPriority(Thread.NORM_PRIORITY);
         
         generator.start();
         integrator.start();
         
         try {
             generator.join();
+            
+            Thread.sleep(100);
+            
+            if (integrator.isAlive()) {
+                integrator.interrupt();
+            }
+            
             integrator.join();
+            
         } catch (InterruptedException e) {
-            System.out.println("Потоки прерваны");
-        }
-        
-        System.out.println("Оба потока завершены");
-    }
-    
-    private static void complicatedThreads() {
-        Task task = new Task(100);
-        Semaphore semaphore = new Semaphore();
-        
-        Generator generator = new Generator(task, semaphore);
-        Integrator integrator = new Integrator(task, semaphore);
-        
-        generator.setPriority(Thread.MAX_PRIORITY);
-        integrator.setPriority(Thread.MIN_PRIORITY);
-        
-        System.out.println("Приоритет генератора: MAX");
-        System.out.println("Приоритет интегратора: MIN");
-        
-        generator.start();
-        integrator.start();
-        
-        try {
-            // УВЕЛИЧИВАЕМ до 2000 мс (2 секунды)!
-            Thread.sleep(2000);
+            System.out.println("Основной поток прерван: " + e.getMessage());
             
             generator.interrupt();
             integrator.interrupt();
-            
-            generator.join();
-            integrator.join();
-            
-        } catch (InterruptedException e) {
-            System.out.println("Основной поток прерван");
         }
         
-        System.out.println("Потоки с семафором завершены");
-        System.out.println("Прерывание через 2000 мс выполнено");
+        System.out.println("Потоки с семафорами завершили работу");
+        
+        int currentTask = task.getCurrentTask();
+        System.out.printf("Сгенерировано %d заданий\n", currentTask);
     }
 }
