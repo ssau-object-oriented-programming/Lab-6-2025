@@ -14,13 +14,13 @@ public class Generator extends Thread{
      }
      @Override
      public void run() {
-         System.out.println("Generator STARTS");
+         /*System.out.println("Generator STARTS");*/
          try {
              for (int i = 0; i < task.getTaskCount(); i++) {
                  if (isInterrupted()) {
                      break;
                  }
-                 System.out.println("Generator is working, iteration " + (i+1) );
+                /* System.out.println("Generator is working, iteration " + (i+1) );*/
                  double a = Math.random() * 100;
                  double b = 100 + Math.random() * 100;
                  Function function = new Log(Math.random() * 10 + 1);
@@ -30,7 +30,7 @@ public class Generator extends Thread{
                      continue;
                  }
                  try {
-                     System.out.println("Generator acquired semaphore");
+                     /*System.out.println("Generator acquired semaphore");*/
                      double step = Math.random();
                      task.setLeftBorder(a);
                      task.setRightBorder(b);
@@ -39,21 +39,21 @@ public class Generator extends Thread{
                      System.out.printf("Source: left border: %.2f \n        right border: %.2f \n        step: %.2f\n\n\n",
                              a, b, step);
                  } finally {
-                     System.out.println("Generator released semaphore");
+                     /*System.out.println("Generator released semaphore");*/
                      semaphore.release();
                  }
                  try {
                      Thread.sleep(10);
                  } catch (InterruptedException e) {
-                     System.out.println("Generator interrupted during sleep >:( ");
+                     /*System.out.println("Generator interrupted during sleep >:( ");*/
                      break;
                  }
              }
          } catch (InterruptedException e) {
-             System.out.println("Generator interrupted during semaphore's working");
+             /*System.out.println("Generator interrupted during semaphore's working");*/
              Thread.currentThread().interrupt();
          } finally {
-             System.out.println("Generator finished");
+             /*System.out.println("Generator finished");*/
          }
      }
 }

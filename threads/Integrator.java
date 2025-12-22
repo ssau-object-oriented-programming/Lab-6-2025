@@ -18,19 +18,19 @@ public class Integrator extends Thread {
 
     @Override
     public void run() {
-        System.out.println("Integrator STARTS");
+        /*System.out.println("Integrator STARTS");*/
         int i = 0;
 
         while (i < task.getTaskCount() && !isInterrupted()) {
             Function function = null;
             double a = 0, b = 0, step = 0;
             boolean hasData = false;
-            System.out.println("Integrator is trying to get data, processed: " + i );
+                /*System.out.println("Integrator is trying to get data, processed: " + i );*/
 
             try {
                 if (semaphore.tryAcquire(100, TimeUnit.MILLISECONDS)) {
                     try {
-                        System.out.println("Integrator acquired semaphore");
+                        /*System.out.println("Integrator acquired semaphore");*/
                         function = task.getFunction();
                         if (function != null) {
                             a = task.getLeftBorder();
@@ -38,18 +38,18 @@ public class Integrator extends Thread {
                             step = task.getStep();
                             task.setFunction(null);
                             hasData = true;
-                        System.out.println("Integrator got data from task");
-                    } else {
-                        System.out.println("Integrator: no data available");
+                        /*System.out.println("Integrator got data from task");*/
+                        /*} else {
+                            System.out.println("Integrator: no data available");*/
                     }
                     } finally {
                         semaphore.release();
-                        System.out.println("Integrator released semaphore");
+                        /*System.out.println("Integrator released semaphore");*/
                     }
 
                     if (hasData) {
 
-                        System.out.println("Integrator is calculating");
+                        /*System.out.println("Integrator is calculating");*/
                         double result = Functions.integrate(function, a, b, step);
 
                         i++;
@@ -60,27 +60,24 @@ public class Integrator extends Thread {
                         try {
                             Thread.sleep(5);
                         } catch (InterruptedException e) {
-                            System.out.println("Integrator was interrupted");
                             break;
                         }
                     } else {
                         try {
                             Thread.sleep(1);
                         } catch (InterruptedException e) {
-                            System.out.println("Integrator was interrupted");
                             break;
                         }
                     }
                 } else {
-                    System.out.println("Integrator failed to acquire semaphore");
+                    /*System.out.println("Integrator failed to acquire semaphore");*/
                     if (isInterrupted()) break;
                 }
             } catch (InterruptedException e) {
-                System.out.println("Integrator was interrupted");
                 break;
             }
         }
 
-        System.out.println("Integrator finished working. Task count: " + i);
+        /*System.out.println("Integrator finished working. Task count: " + i);*/
     }
 }

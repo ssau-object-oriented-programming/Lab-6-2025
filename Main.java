@@ -15,19 +15,18 @@ public class Main {
         /*System.out.println("\n\nTask 3");
         simpleThreads();*/
 
-        startTime = System.currentTimeMillis();
+        /*startTime = System.currentTimeMillis();*/
         System.out.println("Task 4");
-
         complicatedThreads();
-        System.out.println("It took " + getElapsedSeconds() + " ms");
+        /*System.out.println("It took " + getElapsedSeconds() + " ms");*/
 
         System.out.println("Done!");
 
     }
-    public static double getElapsedSeconds() {
+    /*public static double getElapsedSeconds() {
         long elapsedMillis = System.currentTimeMillis() - startTime;
         return elapsedMillis;
-    }
+    }*/
     public static void testIntegral(){
 
         Exp exponenta = new Exp();
@@ -96,50 +95,22 @@ public class Main {
         Integrator integrator = new Integrator(task, semaphore);
         //generator.setPriority(10);
         //integrator.setPriority(1);
-        /*System.out.println("generator prioritry: " + generator.getPriority());
-        System.out.println("integrator priority: " + integrator.getPriority());*/
-        //generator.setName("lupa");
-        //integrator.setName("pupa");
         generator.start();
         integrator.start();
-
-        // System.out.println("now is working thread" + Thread.currentThread().getName());
-
         try {
-            System.out.println("Waiting fo 50 ms");
             Thread.sleep(50);
         } catch (InterruptedException e) {
-            System.out.println("General thread was interrupted");
             return;
 
         }
-        //System.out.println("now is working thread" + Thread.currentThread().getName());
-        System.out.println("Threads will be interrupted in 50 ms");
 
         generator.interrupt();
-        System.out.println("Generator.INTERRUPT()!!!!!!");
-        System.out.println("Time since start: " + getElapsedSeconds() + " ms");
-        // System.out.println("now is working thread" + Thread.currentThread().getName());
-        System.out.println("Generator state: " + generator.getState());
         integrator.interrupt();
-        System.out.println("Integrator.INTERRUPT()!!!!!!");
-        System.out.println("Time since start: " + getElapsedSeconds() + " ms");
-        System.out.println("Integrator state: " + integrator.getState());
         try {
-            System.out.println("Please wait for thread's finish");
-
-            generator.join(2000);
-            integrator.join(2000);
-
-            if (generator.isAlive()) {
-                System.out.println("Generator was not done in 2 sec");
-            }
-            if (integrator.isAlive()) {
-                System.out.println("Integrator was not done in 2 sec");
-            }
+            generator.join();
+            integrator.join();
 
         } catch (InterruptedException e) {
-            System.out.println("General thread was interrupted");
         }
 
     }
