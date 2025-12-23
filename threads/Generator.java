@@ -28,7 +28,7 @@ public class Generator extends Thread {
                     task.setGenerationCompleted(true);
                     System.out.println("Generator: Все задачи сгенерированы (" + taskCount + ")");
                 }
-                Thread.sleep(1);
+                Thread.sleep(50); // увеличена задержка
             } catch (InterruptedException e) {
                 interrupt();
                 break;
