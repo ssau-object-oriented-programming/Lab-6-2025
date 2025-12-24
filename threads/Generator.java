@@ -21,18 +21,16 @@ public class Generator extends Thread {
                 double right = 100 + 100 * Math.random();
                 double step = Math.random();
                 task.setAll(logFunc, left, right, step);
-                System.out.printf("Generator (semaphore): Source %.4f %.4f %.4f%n",
-                        left, right, step);
+                System.out.printf("Generator (semaphore): Source %.4f %.4f %.4f [%d/%d]%n",
+                        left, right, step, i + 1, taskCount);
                 semaphore.endWrite();
-                if (i == taskCount - 1) {
-                    task.setGenerationCompleted(true);
-                    System.out.println("Generator: Все задачи сгенерированы (" + taskCount + ")");
-                }
-                Thread.sleep(50); // увеличена задержка
             } catch (InterruptedException e) {
                 interrupt();
                 break;
             }
         }
+        semaphore.setAllDataWritten(); 
+        task.setGenerationCompleted(true);
+        System.out.println("Generator: Все задачи сгенерированы (" + taskCount + ")");
     }
 }

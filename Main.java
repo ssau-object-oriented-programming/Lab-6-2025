@@ -101,10 +101,15 @@ public class Main {
 
         generator.setPriority(Thread.NORM_PRIORITY);
         integrator.setPriority(Thread.NORM_PRIORITY);
-
-        generator.start();
         integrator.start();
 
+        try {
+            Thread.sleep(10); // чтобы интегратор точно успел
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        
+        generator.start();
         try {
             generator.join();
             System.out.println("Main: Генератор завершил работу");
